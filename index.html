@@ -3,42 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BodyFix — Payroll & Clinic Dashboard</title>
+    <title>BodyFix — Ultimate Payroll & Clinic Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
     <style>
         :root {
             --bg: #0E1117; --sf: #161B25; --sf2: #1E2535; --bd: #2A3347;
             --acc: #3B82F6; --grn: #10B981; --amb: #F59E0B; --red: #EF4444; --pur: #8B5CF6; --teal: #34D399;
             --tx: #E8EDF5; --tx2: #8899AA; --tx3: #4A5568;
-            --font: 'IBM Plex Sans Arabic', sans-serif; --mono: 'IBM Plex Mono', monospace;
+            --font: 'IBM Plex Sans Arabic', sans-serif;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: var(--font); background: var(--bg); color: var(--tx); direction: rtl; padding: 20px; min-height: 100vh; }
         
         .container { max-width: 1400px; margin: 0 auto; }
         
-        .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--bd); margin-bottom: 25px; }
+        .header { padding-bottom: 20px; border-bottom: 1px solid var(--bd); margin-bottom: 25px; }
         .logo-text { font-size: 28px; font-weight: 800; color: #ec4899; }
         .logo-text span { color: #00b4d8; }
         .logo-sub { font-size: 12px; color: var(--tx2); letter-spacing: 2px; text-transform: uppercase; display: block; margin-top: -4px; }
 
-        .grid-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 25px; }
-        .card { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 20px; transition: all 0.3s ease; }
-        .card:hover { border-color: var(--acc); }
-        .card h3 { font-size: 16px; margin-bottom: 15px; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .grid-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .card { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 15px; }
+        .card h3 { font-size: 14px; margin-bottom: 10px; color: #fff; }
         
-        .file-input-wrapper { position: relative; width: 100%; }
-        .file-input-wrapper input[type="file"] { width: 100%; padding: 12px; border: 2px dashed var(--bd); background: var(--bg); color: var(--tx2); border-radius: 8px; cursor: pointer; font-size: 13px; }
+        .file-input-wrapper input[type="file"] { width: 100%; padding: 10px; border: 2px dashed var(--bd); background: var(--bg); color: var(--tx2); border-radius: 8px; cursor: pointer; font-size: 12px; }
         .file-input-wrapper input[type="file"]:hover { border-color: var(--acc); color: var(--tx); }
         
         .btn-group { display: flex; gap: 15px; margin-bottom: 25px; }
         button { flex: 1; padding: 14px 20px; border: none; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 10px; }
         .btn-primary { background: var(--acc); color: #fff; }
-        .btn-primary:hover { background: #2563EB; }
         .btn-success { background: #ec4899; color: #fff; }
-        .btn-success:hover { background: #db2777; }
         
         .status-box { background: var(--sf2); padding: 15px; border-radius: 8px; margin-bottom: 25px; border-right: 4px solid var(--teal); font-size: 14px; display: none; }
         .error-box { background: rgba(239, 68, 68, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 25px; border-right: 4px solid var(--red); font-size: 14px; color: var(--red); display: none; }
@@ -51,18 +46,17 @@
         .tab-content.active { display: block; }
 
         .table-container { width: 100%; overflow-x: auto; background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; margin-bottom: 25px; }
-        table { width: 100%; border-collapse: collapse; text-align: right; font-size: 13.5px; }
-        th, td { padding: 12px 16px; border-bottom: 1px solid var(--bd); color: var(--tx); }
-        th { background: #0d131f; color: #fff; font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; text-align: right; font-size: 13px; }
+        th, td { padding: 10px 14px; border-bottom: 1px solid var(--bd); color: var(--tx); }
+        th { background: #0d131f; color: #fff; }
         tr:hover { background: var(--sf2); }
-        tr.total-row { font-weight: bold; background: #0d131f !important; }
 
         .badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
         .badge-match { background: rgba(16, 185, 129, 0.15); color: var(--grn); }
         .badge-more-yours { background: rgba(239, 68, 68, 0.15); color: var(--red); }
         .badge-more-rpt { background: rgba(245, 158, 11, 0.15); color: var(--amb); }
 
-        .progress-container { width: 80px; background: var(--bd); border-radius: 4px; height: 100%; display: inline-block; margin-left: 8px; overflow: hidden; height: 8px; vertical-align: middle; }
+        .progress-container { width: 70px; background: var(--bd); border-radius: 4px; display: inline-block; margin-left: 5px; overflow: hidden; height: 6px; vertical-align: middle; }
         .progress-bar { height: 100%; background: linear-gradient(90deg, #ec4899, #00b4d8); width: 0%; }
     </style>
 </head>
@@ -70,30 +64,30 @@
 
 <div class="container">
     <div class="header">
-        <div>
-            <div class="logo-text">BODY<span>FIX</span></div>
-            <span class="logo-sub">Payroll & Clinic System v2.0</span>
-        </div>
+        <div class="logo-text">BODY<span>FIX</span></div>
+        <span class="logo-sub">Ultimate Integrated Management System</span>
     </div>
 
     <div class="grid-inputs">
         <div class="card">
-            <h3>👥 1. كشف الموظفين المعتمد</h3>
-            <div class="file-input-wrapper">
-                <input type="file" id="staffFile" accept=".xlsx, .xls, .csv" onchange="handleStaffUpload(this)">
-            </div>
+            <h3>👥 1. كشف الموظفين والرواتب</h3>
+            <div class="file-input-wrapper"><input type="file" id="staffFile" accept=".xlsx, .xls, .csv" onchange="handleFile(this, 'staff')"></div>
         </div>
         <div class="card">
             <h3>⏱️ 2. ملف البصمة الخام</h3>
-            <div class="file-input-wrapper">
-                <input type="file" id="attnFile" accept=".xlsx, .xls, .csv" onchange="handleAttnUpload(this)">
-            </div>
+            <div class="file-input-wrapper"><input type="file" id="attnFile" accept=".xlsx, .xls, .csv" onchange="handleFile(this, 'attn')"></div>
         </div>
         <div class="card">
             <h3>📅 3. ملف المواعيد (Appointments)</h3>
-            <div class="file-input-wrapper">
-                <input type="file" id="apptsFile" accept=".xlsx, .xls, .csv" multiple onchange="handleApptsUpload(this)">
-            </div>
+            <div class="file-input-wrapper"><input type="file" id="apptsFile" accept=".xlsx, .xls, .csv" multiple onchange="handleFile(this, 'appts')"></div>
+        </div>
+        <div class="card">
+            <h3>🚀 4. ملف العمليات (Ops Steps)</h3>
+            <div class="file-input-wrapper"><input type="file" id="opsFile" accept=".xlsx, .xls, .csv" multiple onchange="handleFile(this, 'ops')"></div>
+        </div>
+        <div class="card">
+            <h3>✅ 5. ملف المنجز (Encounters)</h3>
+            <div class="file-input-wrapper"><input type="file" id="encFile" accept=".xlsx, .xls, .csv" onchange="handleFile(this, 'enc')"></div>
         </div>
     </div>
 
@@ -101,15 +95,16 @@
     <div id="statusDiv" class="status-box"></div>
 
     <div class="btn-group">
-        <button class="btn-primary" onclick="processAllData()">🚀 معالجة كافة البيانات وإصدار التقارير</button>
-        <button class="btn-success" id="downloadBtn" onclick="generateUltimateExcel()" style="display:none;">📥 تحميل تقرير إكسل الشامل</button>
+        <button class="btn-primary" onclick="processAllData()">🚀 معالجة وتحليل كافة البيانات ربط كامل</button>
+        <button class="btn-success" id="downloadBtn" onclick="generateUltimateExcel()" style="display:none;">📥 تحميل تقرير إكسل الشامل والنهائي</button>
     </div>
 
     <div id="outputDashboard" style="display:none;">
         <div class="tabs">
             <button class="tab active" onclick="switchTab(event, 'payrollTab')">💰 كشف الرواتب والماليات</button>
-            <button class="tab" onclick="switchTab(event, 'productivityTab')">📊 إنتاجية الأطباء</button>
-            <button class="tab" onclick="switchTab(event, 'absenceTab')">🔍 تدقيق ومقارنة الغيابات</button>
+            <button class="tab" onclick="switchTab(event, 'productivityTab')">📊 تفاصيل جلسات المواعيد</button>
+            <button class="tab" onclick="switchTab(event, 'analyzerTab')">🎯 نسبة الإنجاز (Ops vs Enc)</button>
+            <button class="tab" onclick="switchTab(event, 'absenceTab')">🔍 تدقيق غيابات الـ UT</button>
         </div>
 
         <div id="payrollTab" class="tab-content active">
@@ -117,15 +112,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>الاسم</th>
-                            <th>الوظيفة</th>
-                            <th>الفرع</th>
-                            <th>الأساسي</th>
-                            <th>أيام الحضور</th>
-                            <th>التأخير (د)</th>
-                            <th>الأوفر تايم (د)</th>
-                            <th>Sec02 (فرعي)</th>
-                            <th>صافي المرتب النهائي</th>
+                            <th>الاسم</th><th>الوظيفة</th><th>الفرع</th><th>الأساسي</th><th>الحضور</th><th>التأخير (د)</th><th>الأوفر تايم (د)</th><th>Sec02 السكرتارية</th><th>صافي المرتب المبدئي</th>
                         </tr>
                     </thead>
                     <tbody id="payrollBody"></tbody>
@@ -138,19 +125,23 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>اسم الدكتور</th>
-                            <th>كشف ع ط</th>
-                            <th>جلسة ع ط</th>
-                            <th>كشف تغذية</th>
-                            <th>متابعة تغذية</th>
-                            <th>جلسات تخسيس</th>
-                            <th>حجامة</th>
-                            <th>ريكفري</th>
-                            <th>تيكار</th>
-                            <th>إجمالي الجلسات</th>
+                            <th>اسم الدكتور</th><th>كشف ع ط</th><th>جلسة ع ط</th><th>كشف تغذية</th><th>متابعة تغذية</th><th>جلسات تخسيس</th><th>حجامة</th><th>ريكفري</th><th>تيكار</th><th>إجمالي الجلسات</th>
                         </tr>
                     </thead>
                     <tbody id="productBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="analyzerTab" class="tab-content">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اسم الدكتور</th><th>المطلوب (Operations)</th><th>المنجز (Encounters)</th><th>المتبقي (الفارق)</th><th>نسبة الإنجاز الكلية</th>
+                        </tr>
+                    </thead>
+                    <tbody id="analyzerBody"></tbody>
                 </table>
             </div>
         </div>
@@ -160,12 +151,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>الموظف</th>
-                            <th>UT ملفك (أيام)</th>
-                            <th>غيابات البصمة الفعليّة</th>
-                            <th>الفارق</th>
-                            <th>حالة التطابق</th>
-                            <th>ملاحظة ذكية</th>
+                            <th>الموظف</th><th>UT ملفك (أيام)</th><th>غيابات البصمة الفعليّة</th><th>الفارق</th><th>الحالة</th><th>ملاحظة التدقيق</th>
                         </tr>
                     </thead>
                     <tbody id="absenceBody"></tbody>
@@ -176,11 +162,13 @@
 </div>
 
 <script>
-    let rawStaff = [], rawAttn = [], rawAppts = [];
-    let processedStaff = [], processedAppts = [], absenceAnalysis = [];
-    
-    // قواعد الجداول والأوفر تايم المنقولة من البايثون
+    let filesData = { staff: [], attn: [], appts: [], ops: [], enc: [] };
+    let refNames = [], staffMetadata = {}, absenceAnalysis = [], analyzerAnalysis = [];
+
     const NO_OVERTIME_ROLES = ["physical therapist", "physical therapy", "physiotherapist", "pt", "طبيبة علاج طبيعي", "دكتور علاج طبيعي"];
+    const TARGET_SERVICES = ["جلسة علاج طبيعي", "ج ع ط 2", "ج ع ط 5", "ج ع ط 8", "ج ع ط 11"];
+    const SLIMMING_TYPES = ["cavitation", "rf", "cryo", "cryo air", "cryoblade", "excilis", "skin care"];
+    
     const FIXED_SCHEDULES = [
         { keys: ["ahmed ashraf", "أحمد أشرف"], time: "13:00", hours: 8 },
         { keys: ["georgina", "جورجينا"], time: "13:00", hours: 8 },
@@ -192,10 +180,18 @@
         { keys: ["malak ashour", "ملاك عاشور"], time: "14:00", hours: 8 },
         { keys: ["dalia", "داليا"], time: "14:00", hours: 8 }
     ];
-    const SECRETARY_SHIFTS = [
-        { time: "11:00", hours: 8 },
-        { time: "15:00", hours: 8 }
-    ];
+
+    async function handleFile(input, type) {
+        if (type === 'appts' || type === 'ops') {
+            filesData[type] = [];
+            for (let i = 0; i < input.files.length; i++) {
+                let d = await parseExcel(input.files[i]);
+                if (d) filesData[type] = filesData[type].concat(d);
+            }
+        } else {
+            filesData[type] = await parseExcel(input.files[0]);
+        }
+    }
 
     function parseExcel(file) {
         return new Promise((resolve) => {
@@ -204,22 +200,11 @@
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
-                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
-                    resolve(XLSX.utils.sheet_to_json(worksheet, { defval: "" }));
+                    resolve(XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: "" }));
                 } catch (err) { resolve([]); }
             };
             reader.readAsArrayBuffer(file);
         });
-    }
-
-    async function handleStaffUpload(input) { rawStaff = await parseExcel(input.files[0]); }
-    async function handleAttnUpload(input) { rawAttn = await parseExcel(input.files[0]); }
-    async function handleApptsUpload(input) {
-        rawAppts = [];
-        for (let i = 0; i < input.files.length; i++) {
-            const data = await parseExcel(input.files[i]);
-            if (data) rawAppts = rawAppts.concat(data);
-        }
     }
 
     function cleanName(name) {
@@ -232,8 +217,6 @@
         if (!cleanRaw) return "";
         let exact = refList.find(r => cleanName(r).toLowerCase() === cleanRaw);
         if (exact) return exact;
-        
-        // ربط بالاحتواء (Fuzzy Containment)
         let found = refList.find(r => {
             let cRef = cleanName(r).toLowerCase();
             return cRef.includes(cleanRaw) || cleanRaw.includes(cRef);
@@ -252,278 +235,207 @@
         const errBox = document.getElementById('errorDiv');
         errBox.style.display = 'none';
 
-        if (rawStaff.length === 0 || rawAttn.length === 0 || rawAppts.length === 0) {
-            errBox.innerText = "🚨 خطأ: يرجى رفع الملفات الثلاثة أولاً لضمان دقة العمليات وحساب بند Sec02!";
+        if (Object.values(filesData).some(arr => arr.length === 0)) {
+            errBox.innerText = "🚨 يرجى رفع الـ 5 ملفات كاملة (الموظفين، البصمة، المواعيد، العمليات، والمنجز) لربط السيستم بالكامل!";
             errBox.style.display = 'block';
             return;
         }
 
-        // 1. استخراج أسماء الموظفين والوظائف وعمود الـ UT من كشف الموظفين
-        let refNames = [];
-        let staffMetadata = {};
-        
-        let keys = Object.keys(rawStaff[0] || {});
-        let nameKey = keys.find(k => k.includes('الاسم') || k.toLowerCase().includes('name') || k.includes('__EMPTY_1')) || keys[1];
-        let roleKey = keys.find(k => k.toLowerCase().includes('role') || k.includes('وظيفة') || k.toLowerCase().includes('job')) || keys[2];
-        let branchKey = keys.find(k => k.includes('الفرع') || k.toLowerCase().includes('branch')) || keys[3];
-        let basicKey = keys.find(k => k.includes('الأساسي') || k.includes('الراتب')) || keys[4];
-        let utKey = keys.find(k => k.toLowerCase().includes('ut') || k.includes('غياب')) || keys[5];
+        refNames = []; staffMetadata = {};
+        let sKeys = Object.keys(filesData.staff[0] || {});
+        let nameKey = sKeys.find(k => k.includes('الاسم') || k.toLowerCase().includes('name') || k.includes('__EMPTY_1')) || sKeys[1];
+        let roleKey = sKeys.find(k => k.toLowerCase().includes('role') || k.includes('وظيفة')) || sKeys[2];
+        let branchKey = sKeys.find(k => k.includes('الفرع') || k.toLowerCase().includes('branch')) || sKeys[3];
+        let basicKey = sKeys.find(k => k.includes('الأساسي') || k.includes('الراتب')) || sKeys[4];
+        let utKey = sKeys.find(k => k.toLowerCase().includes('ut') || k.includes('غياب')) || sKeys[5];
 
-        rawStaff.forEach(row => {
+        filesData.staff.forEach(row => {
             let officialName = cleanName(row[nameKey]);
-            if (!officialName || officialName === "" || officialName.includes("الاسم") || !isNaN(officialName)) return;
-            
+            if (!officialName || officialName.includes("الاسم") || !isNaN(officialName)) return;
             refNames.push(officialName);
             staffMetadata[officialName] = {
-                job: row[roleKey] || "غير محدد",
-                branch: row[branchKey] || "الهرم",
-                basic: parseFloat(row[basicKey]) || 0,
-                utDays: parseFloat(row[utKey]) || 0,
-                attendanceCount: 0,
-                totalDelay: 0,
-                totalOT: 0,
-                sec02: 0,
-                // عدادات الإنتاجية الخاصة بملف المواعيد
-                prod: { kashf_pt: 0, pt_session: 0, kashf_nut: 0, follow_nut: 0, weight_loss: 0, hegama: 0, recovery: 0, tecar: 0, total_sessions: 0 }
+                job: row[roleKey] || "غير محدد", branch: row[branchKey] || "الهرم", basic: parseFloat(row[basicKey]) || 0, utDays: parseFloat(row[utKey]) || 0,
+                attendanceCount: 0, totalDelay: 0, totalOT: 0, sec02: 0,
+                prod: { kashf_pt: 0, pt_session: 0, kashf_nut: 0, follow_nut: 0, weight_loss: 0, hegama: 0, recovery: 0, tecar: 0, total_sessions: 0 },
+                opsCount: 0, encCount: 0
             };
         });
 
-        // 2. تحليل ملف المواعيد (Appointments) لاستخراج إنتاجية الدكاترة وحساب فرع السكرتارية
-        let apptKeys = Object.keys(rawAppts[0] || {});
-        let apptDocKey = apptKeys.find(k => k.includes('الدكتور') || k.toLowerCase().includes('doctor') || k.includes('g (doctor)')) || apptKeys[1];
-        let apptTypeKey = apptKeys.find(k => k.includes('الخدمة') || k.toLowerCase().includes('type') || k.includes('h (type)')) || apptKeys[2];
-        let apptBranchKey = apptKeys.find(k => k.includes('الفرع') || k.toLowerCase().includes('branch')) || apptKeys[3];
-
-        // مسميات التخسيس المستهدفة
-        const SLIMMING_TYPES = ["cavitation", "rf", "cryo", "cryo air", "cryoblade", "excilis", "skin care"];
-        
-        // مجمعات فرعية لإجمالي الفرع كله لحساب السكرتارية (Sec02)
+        // معالجة ملف المواعيد (Appointments) وحساب Sec02 للسكرتارية
         let branchTotals = { "الهرم": 0, "الدقي": 0 };
+        let apKeys = Object.keys(filesData.appts[0] || {});
+        let apDoc = apKeys.find(k => k.includes('الدكتور') || k.toLowerCase().includes('doctor')) || apKeys[1];
+        let apType = apKeys.find(k => k.includes('الخدمة') || k.toLowerCase().includes('type')) || apKeys[2];
+        let apBranch = apKeys.find(k => k.includes('الفرع') || k.toLowerCase().includes('branch')) || apKeys[3];
 
-        rawAppts.forEach(row => {
-            let docRaw = row[apptDocKey];
-            let typeRaw = (row[apptTypeKey] || "").toString().trim().toLowerCase();
-            let bRaw = (row[apptBranchKey] || "الهرم").toString().trim();
-            
-            let matchedDoc = matchName(docRaw, refNames);
-            let currentBranch = bRaw.includes("دقي") || bRaw.toLowerCase().includes("dokki") ? "الدقي" : "الهرم";
+        filesData.appts.forEach(row => {
+            let matchedDoc = matchName(row[apDoc], refNames);
+            let typeStr = (row[apType] || "").toString().trim().toLowerCase();
+            let currentBranch = (row[apBranch] || "الهرم").toString().includes("دقي") ? "الدقي" : "الهرم";
 
-            let isKashfPt = typeRaw.includes("كشف علاج طبيعي");
-            let isPtSession = typeRaw.includes("جلسة علاج طبيعي");
-            let isKashfNut = typeRaw.includes("كشف تغذية");
-            let isFollowNut = typeRaw.includes("متابعة تغذية");
-            let isSlimming = SLIMMING_TYPES.some(st => typeRaw.includes(st));
-            let isHegama = typeRaw.includes("ج حجامه");
-            let isRecovery = typeRaw.includes("ج ريكفري");
-            let isTecar = typeRaw.includes("تيكار");
+            let isKashfPt = typeStr.includes("كشف علاج طبيعي");
+            let isPtSession = typeStr.includes("جلسة علاج طبيعي");
+            let isKashfNut = typeStr.includes("كشف تغذية");
+            let isFollowNut = typeStr.includes("متابعة تغذية");
+            let isSlimming = SLIMMING_TYPES.some(st => typeStr.includes(st));
+            let isHegama = typeStr.includes("ج حجامه");
+            let isRecovery = typeStr.includes("ج ريكفري");
+            let isTecar = typeStr.includes("تيكار");
 
             if (staffMetadata[matchedDoc]) {
                 let p = staffMetadata[matchedDoc].prod;
-                if (isKashfPt) p.kashf_pt++;
-                if (isPtSession) p.pt_session++;
-                if (isKashfNut) p.kashf_nut++;
-                if (isFollowNut) p.follow_nut++;
-                if (isSlimming) p.weight_loss++;
-                if (isHegama) p.hegama++;
-                if (isRecovery) p.recovery++;
-                if (isTecar) p.tecar++;
-                
-                if (isPtSession || isSlimming || isHegama || isRecovery || isTecar) {
-                    p.total_sessions++;
-                }
+                if (isKashfPt) p.kashf_pt++; if (isPtSession) p.pt_session++; if (isKashfNut) p.kashf_nut++;
+                if (isFollowNut) p.follow_nut++; if (isSlimming) p.weight_loss++; if (isHegama) p.hegama++;
+                if (isRecovery) p.recovery++; if (isTecar) p.tecar++;
+                if (isPtSession || isSlimming || isHegama || isRecovery || isTecar) p.total_sessions++;
             }
-
-            // تجميع الداتا للفرع بالكامل (للسكرتارية)
             if (isKashfPt || isPtSession || isKashfNut || isFollowNut || isSlimming || isHegama || isRecovery || isTecar) {
                 branchTotals[currentBranch]++;
             }
         });
 
-        // توزيع قيم الـ Sec02 للسكرتارية بناء على فرع السكرتير بالكامل
-        refNames.forEach(name => {
-            let emp = staffMetadata[name];
-            let role = emp.job.toLowerCase();
-            if (role.includes("secretary") || role.includes("سكرتير") || role.includes("receptionist") || role.includes("استقبال")) {
-                let empBranch = emp.branch.includes("دقي") || emp.branch.toLowerCase().includes("dokki") ? "الدقي" : "الهرم";
-                emp.sec02 = branchTotals[empBranch] || 0; // بند Sec02 = بيانات الفرع كله من ملف المواعيد
+        refNames.forEach(n => {
+            let emp = staffMetadata[n];
+            if (["secretary", "سكرتير", "استقبال", "receptionist"].some(r => emp.job.toLowerCase().includes(r))) {
+                let b = emp.branch.includes("دقي") ? "الدقي" : "الهرم";
+                emp.sec02 = branchTotals[b] || 0;
             }
         });
 
-        // 3. تحليل معالجة الحضور والغياب (منطق البايثون المترجم)
-        let attnKeys = Object.keys(rawAttn[0] || {});
-        let userKey = attnKeys.find(k => k.toLowerCase().includes('user') || k.includes('المستخدم') || k.includes('الاسم')) || attnKeys[0];
-        let createdKey = attnKeys.find(k => k.toLowerCase().includes('created') || k.includes('وقت الحضور')) || attnKeys[1];
-        let updatedKey = attnKeys.find(k => k.toLowerCase().includes('last updated') || k.toLowerCase().includes('updated') || k.includes('الانصراف')) || attnKeys[2];
+        // معالجة ملف العمليات (Operations Steps) لنسبة الإنجاز
+        let opKeys = Object.keys(filesData.ops[0] || {});
+        let opDoc = opKeys.find(k => k.includes('الدكتور') || k.toLowerCase().includes('doctor') || k.includes('g (doctor)')) || opKeys[1];
+        let opType = opKeys.find(k => k.includes('الخدمة') || k.toLowerCase().includes('type') || k.includes('h (type)')) || opKeys[2];
 
-        // مجمع لتواريخ الحضور الفعلية لكل موظف لحساب الغيابات بدقة
-        let employeeDatesMap = {};
+        filesData.ops.forEach(row => {
+            let matchedDoc = matchName(row[opDoc], refNames);
+            let sVal = (row[opType] || "").toString().trim();
+            let isTarget = TARGET_SERVICES.some(ts => sVal.includes(ts) || ts.includes(sVal));
+            if (isTarget && staffMetadata[matchedDoc]) staffMetadata[matchedDoc].opsCount++;
+        });
+
+        // معالجة ملف المنجز (Encounters) لنسبة الإنجاز
+        let encKeys = Object.keys(filesData.enc[0] || {});
+        let encDoc = encKeys.find(k => k.includes('الدكتور') || k.toLowerCase().includes('doctor') || k.includes('w (doctor)')) || encKeys[1];
+
+        filesData.enc.forEach(row => {
+            let matchedDoc = matchName(row[encDoc], refNames);
+            if (staffMetadata[matchedDoc]) staffMetadata[matchedDoc].encCount++;
+        });
+
+        // معالجة البصمة والحضور
+        let atKeys = Object.keys(filesData.attn[0] || {});
+        let uKey = atKeys.find(k => k.toLowerCase().includes('user') || k.includes('المستخدم')) || atKeys[0];
+        let cKey = atKeys.find(k => k.toLowerCase().includes('created') || k.includes('الحضور')) || atKeys[1];
+        let oKey = atKeys.find(k => k.toLowerCase().includes('updated') || k.includes('الانصراف')) || atKeys[2];
+
+        let employeeDatesMap = {}, allUniqueDates = new Set();
         refNames.forEach(n => employeeDatesMap[n] = new Set());
-        let allUniqueDates = new Set();
 
-        rawAttn.forEach(row => {
-            let userRaw = row[userKey];
-            let matchedName = matchName(userRaw, refNames);
+        filesData.attn.forEach(row => {
+            let matchedName = matchName(row[uKey], refNames);
             if (!staffMetadata[matchedName]) return;
-
-            let checkinDt = row[createdKey] ? new Date(row[createdKey]) : null;
-            let checkoutDt = row[updatedKey] ? new Date(row[updatedKey]) : null;
-            
+            let checkinDt = row[cKey] ? new Date(row[cKey]) : null;
+            let checkoutDt = row[oKey] ? new Date(row[oKey]) : null;
             if (!checkinDt || isNaN(checkinDt.getTime())) return;
-            
+
             let dateString = checkinDt.toISOString().split('T')[0];
             allUniqueDates.add(dateString);
             employeeDatesMap[matchedName].add(dateString);
 
             staffMetadata[matchedName].attendanceCount = employeeDatesMap[matchedName].size;
 
-            // تحديد مواعيد الشفت وقواعد الأوفر تايم والتأخير
-            let checkinTimeStr = checkinDt.toTimeString().split(' ')[0];
             let checkinTimeVal = checkinDt.getHours() * 60 + checkinDt.getMinutes();
+            let officialHour = 14, reqHours = 8, calcOt = !NO_OVERTIME_ROLES.some(r => staffMetadata[matchedName].job.toLowerCase().includes(r));
 
-            let officialHour = 14; // الافتراضي 2 م
-            let reqHours = 8;
-            let calcOt = true;
-
-            // فحص هل الموظف ممنوع من الأوفر تايم (أخصائيو العلاج الطبيعي)
-            let isPt = NO_OVERTIME_ROLES.some(r => staffMetadata[matchedName].job.toLowerCase().includes(r));
-            if (isPt) calcOt = false;
-
-            // تطبيق الشفتات الثابتة
             let fixedSched = FIXED_SCHEDULES.find(fs => fs.keys.some(k => matchedName.toLowerCase().includes(k)));
             if (fixedSched) {
-                let parts = fixedSched.time.split(':');
-                officialHour = parseInt(parts[0]);
-                reqHours = fixedSched.hours;
+                officialHour = parseInt(fixedSched.time.split(':')[0]); reqHours = fixedSched.hours;
             } else if (staffMetadata[matchedName].job.toLowerCase().includes("secretary") || staffMetadata[matchedName].job.includes("سكرتير")) {
-                // شفت سكرتارية ديناميكي (الأقرب لوقت البصمة)
-                let diff11 = Math.abs(checkinTimeVal - (11 * 60));
-                let diff15 = Math.abs(checkinTimeVal - (15 * 60));
-                officialHour = diff11 < diff15 ? 11 : 15;
+                officialHour = Math.abs(checkinTimeVal - (11 * 60)) < Math.abs(checkinTimeVal - (15 * 60)) ? 11 : 15;
                 reqHours = 8;
             }
 
-            // حساب التأخير بالدقائق
-            let officialTimeVal = officialHour * 60;
-            if (checkinTimeVal > officialTimeVal) {
-                staffMetadata[matchedName].totalDelay += (checkinTimeVal - officialTimeVal);
-            }
-
-            // حساب الإضافي (الأوفر تايم) بالدقائق
+            if (checkinTimeVal > (officialHour * 60)) staffMetadata[matchedName].totalDelay += (checkinTimeVal - (officialHour * 60));
             if (calcOt && checkoutDt && !isNaN(checkoutDt.getTime())) {
-                let actualWorkHours = (checkoutDt.getTime() - checkinDt.getTime()) / (1000 * 60 * 60);
-                if (actualWorkHours > reqHours) {
-                    staffMetadata[matchedName].totalOT += Math.round((actualWorkHours - reqHours) * 60);
-                }
+                let actH = (checkoutDt.getTime() - checkinDt.getTime()) / (1000 * 60 * 60);
+                if (actH > reqHours) staffMetadata[matchedName].totalOT += Math.round((actH - reqHours) * 60);
             }
         });
 
-        // 4. تدقيق حساب الغيابات الرقابي (Absence Comparator)
+        // مقارنة الغيابات UT
         absenceAnalysis = [];
-        let totalExpectedDays = Array.from(allUniqueDates).filter(d => new Date(d).getDay() !== 5).length; // استبعاد الجمعة
-
+        let totalExpectedDays = Array.from(allUniqueDates).filter(d => new Date(d).getDay() !== 5).length;
         refNames.forEach(name => {
             let emp = staffMetadata[name];
-            let actualDaysPresent = employeeDatesMap[name].size;
-            let computedAbsences = Math.max(0, totalExpectedDays - actualDaysPresent);
-            let diff = emp.utDays - computedAbsences;
-            let status = "✅ متطابق";
-            let note = "";
-
-            if (diff > 0) {
-                status = "🔴 ملفك أكثر";
-                note = `سجّلت يدوياً ${emp.utDays} — البصمة اكتشفت ${computedAbsences}`;
-            } else if (diff < 0) {
-                status = "🟡 التقرير أكثر";
-                note = `البصمة اكتشفت ${computedAbsences} — سجّلت يدوياً ${emp.utDays}`;
-            }
-
-            absenceAnalysis.push({
-                name: name,
-                yourCount: emp.utDays,
-                rptCount: computedAbsences,
-                diff: diff,
-                status: status,
-                note: note
-            });
+            let compAbs = Math.max(0, totalExpectedDays - employeeDatesMap[name].size);
+            let diff = emp.utDays - compAbs;
+            let status = diff === 0 ? "✅ متطابق" : (diff > 0 ? "🔴 ملفك أكثر" : "🟡 التقرير أكثر");
+            absenceAnalysis.push({ name, yourCount: emp.utDays, rptCount: compAbs, diff, status, note: diff > 0 ? `سجلت ${emp.utDays} يدوياً والسيستم لقط ${compAbs}` : (diff < 0 ? `السيستم لقط ${compAbs} وأنت سجلت ${emp.utDays}` : "") });
         });
 
-        // 5. رندرة الجداول للعرض على الشاشة
-        renderPayrollTable(refNames, staffMetadata);
-        renderProductivityTable(refNames, staffMetadata);
-        renderAbsenceTable();
-
-        processedStaff = refNames.map(n => ({ name: n, ...staffMetadata[n] }));
-
-        document.getElementById('statusDiv').innerText = "✅ تم معالجة كافة البيانات وربط المواعيد بالبصمة وبند السكرتارية بنجاح!";
+        // رندرة النتائج على الشاشات
+        renderDashboard();
+        document.getElementById('statusDiv').innerText = "✅ تم دمج ومعالجة الـ 5 ملفات بالكامل بنجاح وربط الإنتاجية بنسب الإنجاز!";
         document.getElementById('statusDiv').style.display = "block";
         document.getElementById('outputDashboard').style.display = "block";
         document.getElementById('downloadBtn').style.display = "inline-block";
     }
 
-    function renderPayrollTable(names, metadata) {
-        const tbody = document.getElementById('payrollBody');
-        tbody.innerHTML = "";
-        names.forEach(name => {
-            let emp = metadata[name];
-            let netSalary = emp.basic + (emp.totalOT * 0.5) - (emp.totalDelay * 0.2) + (emp.sec02 * 0.1); // معادلة تجريبية قابلة للتعديل
-            let tr = document.createElement('tr');
-            tr.innerHTML = `<td><b>${name}</b></td><td>${emp.job}</td><td>${emp.branch}</td><td>${emp.basic}</td><td>${emp.attendanceCount}</td><td>${Math.round(emp.totalDelay)}</td><td>${emp.totalOT}</td><td>${emp.sec02}</td><td><b>${Math.round(netSalary)}</b></td>`;
-            tbody.appendChild(tr);
+    function renderDashboard() {
+        // 1. الرواتب
+        const pBody = document.getElementById('payrollBody'); pBody.innerHTML = "";
+        refNames.forEach(n => {
+            let emp = staffMetadata[n];
+            let net = emp.basic + (emp.totalOT * 0.5) - (emp.totalDelay * 0.2) + (emp.sec02 * 0.1);
+            pBody.innerHTML += `<tr><td><b>${n}</b></td><td>${emp.job}</td><td>${emp.branch}</td><td>${emp.basic}</td><td>${emp.attendanceCount}</td><td>${Math.round(emp.totalDelay)}</td><td>${emp.totalOT}</td><td>${emp.sec02}</td><td><b>${Math.round(net)}</b></td></tr>`;
         });
-    }
 
-    function renderProductivityTable(names, metadata) {
-        const tbody = document.getElementById('productBody');
-        tbody.innerHTML = "";
-        names.forEach(name => {
-            let emp = metadata[name];
-            if (emp.prod.total_sessions === 0 && emp.prod.kashf_pt === 0) return; // عرض الأطباء فقط
-            let tr = document.createElement('tr');
-            tr.innerHTML = `<td><b>${name}</b></td><td>${emp.prod.kashf_pt}</td><td>${emp.prod.pt_session}</td><td>${emp.prod.kashf_nut}</td><td>${emp.prod.follow_nut}</td><td>${emp.prod.weight_loss}</td><td>${emp.prod.hegama}</td><td>${emp.prod.recovery}</td><td>${emp.prod.tecar}</td><td style="color:#00b4d8; font-weight:bold;">${emp.prod.total_sessions}</td>`;
-            tbody.appendChild(tr);
+        // 2. الجلسات
+        const prodBody = document.getElementById('productBody'); prodBody.innerHTML = "";
+        refNames.forEach(n => {
+            let emp = staffMetadata[n];
+            if (emp.prod.total_sessions === 0 && emp.prod.kashf_pt === 0) return;
+            prodBody.innerHTML += `<tr><td><b>${n}</b></td><td>${emp.prod.kashf_pt}</td><td>${emp.prod.pt_session}</td><td>${emp.prod.kashf_nut}</td><td>${emp.prod.follow_nut}</td><td>${emp.prod.weight_loss}</td><td>${emp.prod.hegama}</td><td>${emp.prod.recovery}</td><td>${emp.prod.tecar}</td><td style="color:#00b4d8; font-weight:bold;">${emp.prod.total_sessions}</td></tr>`;
         });
-    }
 
-    function renderAbsenceTable() {
-        const tbody = document.getElementById('absenceBody');
-        tbody.innerHTML = "";
+        // 3. نسبة الإنجاز المدمجة
+        const aBody = document.getElementById('analyzerBody'); aBody.innerHTML = "";
+        refNames.forEach(n => {
+            let emp = staffMetadata[n];
+            if (emp.opsCount === 0 && emp.encCount === 0) return;
+            let pct = emp.opsCount > 0 ? Math.round((emp.encCount / emp.opsCount) * 100) : 0;
+            let barHtml = emp.opsCount > 0 ? `<div class="progress-container"><div class="progress-bar" style="width: ${Math.min(pct, 100)}%;"></div></div>` : '';
+            aBody.innerHTML += `<tr><td><b>${n}</b></td><td>${emp.opsCount}</td><td>${emp.encCount}</td><td>${emp.opsCount - emp.encCount}</td><td>${barHtml} <b>${pct}%</b></td></tr>`;
+        });
+
+        // 4. الغيابات
+        const abBody = document.getElementById('absenceBody'); abBody.innerHTML = "";
         absenceAnalysis.forEach(row => {
             let bClass = row.status.includes('متطابق') ? 'badge-match' : (row.status.includes('ملفك') ? 'badge-more-yours' : 'badge-more-rpt');
-            let tr = document.createElement('tr');
-            tr.innerHTML = `<td><b>${row.name}</b></td><td>${row.yourCount}</td><td>${row.rptCount}</td><td>${row.diff}</td><td><span class="badge ${bClass}">${row.status}</span></td><td><small>${row.note}</small></td>`;
-            tbody.appendChild(tr);
+            abBody.innerHTML += `<tr><td><b>${row.name}</b></td><td>${row.yourCount}</td><td>${row.rptCount}</td><td>${row.diff}</td><td><span class="badge ${bClass}">${row.status}</span></td><td><small>${row.note}</small></td></tr>`;
         });
     }
 
     function generateUltimateExcel() {
         const wb = XLSX.utils.book_new();
+        
+        let ws1Data = [["الاسم", "الوظيفة", "الفرع", "الأساسي", "أيام الحضور", "التأخير (د)", "الأوفر تايم (د)", "Sec02 السكرتارية", "صافي المرتب المبدئي"]];
+        refNames.forEach(n => { let emp = staffMetadata[n]; ws1Data.push([n, emp.job, emp.branch, emp.basic, emp.attendanceCount, Math.round(emp.totalDelay), emp.totalOT, emp.sec02, Math.round(emp.basic + (emp.totalOT*0.5) - (emp.totalDelay*0.2) + (emp.sec02*0.1))]); });
+        
+        let ws2Data = [["اسم الدكتور", "المطلوب (Ops)", "المنجز (Encounters)", "المتبقي", "نسبة الإنجاز"]];
+        refNames.forEach(n => { let emp = staffMetadata[n]; if(emp.opsCount > 0 || emp.encCount > 0) ws2Data.push([n, emp.opsCount, emp.encCount, emp.opsCount - emp.encCount, emp.opsCount > 0 ? `${Math.round((emp.encCount/emp.opsCount)*100)}%` : '0%']); });
 
-        // 1. شيت الرواتب
-        let ws1Data = [["الاسم", "الوظيفة", "الفرع", "الراتب الأساسي", "أيام الحضور", "التأخير (دقائق)", "الأوفر تايم (دقائق)", "Sec02 الفرع", "صافي المرتب المبدئي"]];
-        processedStaff.forEach(e => ws1Data.push([e.name, e.job, e.branch, e.basic, e.attendanceCount, Math.round(e.totalDelay), e.totalOT, e.sec02, Math.round(e.basic + (e.totalOT*0.5) - (e.totalDelay*0.2) + (e.sec02*0.1))]));
-        const ws1 = XLSX.utils.aoa_to_sheet(ws1Data);
-
-        // 2. شيت إنتاجية العيادة تفصيلي
-        let ws2Data = [["اسم الدكتور", "كشف علاج طبيعي", "جلسة علاج طبيعي", "كشف تغذية", "متابعة تغذية", "جلسات تخسيس", "حجامة", "ريكفري", "تيكار", "إجمالي الجلسات المستحقة"]];
-        processedStaff.filter(e => e.prod.total_sessions > 0 || e.prod.kashf_pt > 0).forEach(e => {
-            ws2Data.push([e.name, e.prod.kashf_pt, e.prod.pt_session, e.prod.kashf_nut, e.prod.follow_nut, e.prod.weight_loss, e.prod.hegama, e.prod.recovery, e.prod.tecar, e.prod.total_sessions]);
-        });
-        const ws2 = XLSX.utils.aoa_to_sheet(ws2Data);
-
-        // 3. شيت تدقيق ومقارنة الغيابات (Absence Auditor)
-        let ws3Data = [["الموظف", "UT كشف الموظفين (أيام)", "غيابات البصمة المكتشفة", "الفارق الكلي", "الحالة", "ملاحظات وتدقيق النظام"]];
+        let ws3Data = [["الموظف", "UT اليدوي (أيام)", "غيابات البصمة", "الفارق", "الحالة", "ملاحظة النظام"]];
         absenceAnalysis.forEach(row => ws3Data.push([row.name, row.yourCount, row.rptCount, row.diff, row.status, row.note]));
-        const ws3 = XLSX.utils.aoa_to_sheet(ws3Data);
 
-        XLSX.utils.book_append_sheet(wb, ws1, "مسودة الرواتب والماليات");
-        XLSX.utils.book_append_sheet(wb, ws2, "تقرير إنتاجية الأطباء التفصيلي");
-        XLSX.utils.book_append_sheet(wb, ws3, "مقارنة وتدقيق الغيابات UT");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ws1Data), "الرواتب والماليات");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ws2Data), "نسبة إنجاز العيادة (Ops vs Enc)");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ws3Data), "تدقيق ومقارنة الغيابات UT");
 
-        // ضبط اتجاه الملف ليفتح RTL تلقائياً باللغة العربية
         if(!wb.Workbook) wb.Workbook = {}; if(!wb.Workbook.Views) wb.Workbook.Views = [{}];
         wb.Workbook.Views[0].RTL = true;
-
-        XLSX.writeFile(wb, "تقرير_BODYFIX_الشامل_والماليات.xlsx");
+        XLSX.writeFile(wb, "تقرير_BODYFIX_الشامل_النهائي.xlsx");
     }
 </script>
 </body>
